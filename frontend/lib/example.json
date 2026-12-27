@@ -1,0 +1,970 @@
+{
+  "report": {
+    "task_id": "example",
+    "query": "Incidence rates of cervical cancer have decreased.",
+    "papers": [
+      {
+        "id": 1,
+        "paper_id": "25742130",
+        "title": "Mass screening programmes and trends in cervical cancer in Finland and the Netherlands.",
+        "abstract": "With respect to cervical cancer management, Finland and the Netherlands are comparable in relevant characteristics, e.g., fertility rate, age-of-mother at first birth and a national screening programme for several years. The aim of this study is to compare trends in incidence of and mortality from cervical cancer in Finland and the Netherlands in relation to the introduction and intensity of the screening programmes. Therefore, incidence and mortality rates were calculated using the Cancer Registries of Finland and the Netherlands. Data on screening intensity were obtained from the Finnish Cancer Registry and the Dutch evaluation centre at ErasmusMC-Rotterdam. Women aged 30-60 have been screened every 5 years, in Finland since 1992 and in the Netherlands since 1996. Screening protocols for smear taking and referral to the gynaecologist are comparable. Incidence and mortality rates have declined more in Finland. In 2003, age-adjusted incidence and mortality in Finland were 4.0 and 0.9 and in the Netherlands 4.9 and 1.4 per 100,000 woman-years, respectively. Excess smear use in the Netherlands was estimated to be 24 per 1,000 women during a 5-year interval compared to 121 in Finland. The decline in mortality in Finland seems to be almost completely related to the screening programme whereas in the Netherlands it was initially considered to be a natural decline. Differences in risk factors might also play a role: the Netherlands has higher population density and higher percentages of immigrants and (female) smokers. The greater excess smear use in Finland might also have affected incidence.",
+        "year": null,
+        "authors": [],
+        "citation_count": 0,
+        "doi": null,
+        "url": null,
+        "source": "SciFact"
+      },
+      {
+        "id": 2,
+        "paper_id": "27446873",
+        "title": "Rate of cervical cancer, severe intraepithelial neoplasia, and adenocarcinoma in situ in primary HPV DNA screening with cytology triage: randomised study within organised screening programme.",
+        "abstract": "OBJECTIVE To assess the performance and impact of primary human papillomavirus (HPV) DNA screening with cytology triage compared with conventional cytology on cervical cancer and severe pre-cancerous lesions.   \n DESIGN Randomised trial.   \n SETTING Population based screening programme for cervical cancer in southern Finland in 2003-5.   \n PARTICIPANTS 58 076 women, aged 30-60, invited to the routine population based screening programme for cervical cancer.   \n INTERVENTIONS Primary HPV DNA test (hybrid capture II) with cytology triage if the result was positive or conventional cytological screening (reference).   \n MAIN OUTCOME MEASURES Rate of cervical cancer, cervical intraepithelial neoplasia (CIN) grade III, and adenocarcinoma in situ (as a composite outcome referred to as CIN III+) during 2003-7 through record linkage between files from the screening registry and the national cancer registry.   \n RESULTS In the HPV and conventional arms there were 95 600 and 95 700 woman years of follow-up and 76 and 53 cases of CIN III+, respectively (of which six and eight were cervical cancers). The relative rate of CIN III+ in the HPV arm versus the conventional arm was 1.44 (95% confidence interval 1.01 to 2.05) among all women invited for screening and 1.77 (1.16 to 2.74) among those who attended. Among women with a normal or negative test result, the relative rate of subsequent CIN III+ was 0.28 (0.04 to 1.17). The rate of cervical cancer between arms was 0.75 (0.25 to 2.16) among women invited for screening and 1.98 (0.52 to 9.38) among those who attended.   \n CONCLUSIONS When incorporated into a well established organised screening programme, primary HPV screening with cytology triage was more sensitive than conventional cytology in detecting CIN III+ lesions. The number of cases of cervical cancer was small, but considering the high probability of progression of CIN III the findings are of importance regarding cancer prevention.   \n TRIAL REGISTRATION Current Controlled Trials ISRCTN23885553.",
+        "year": null,
+        "authors": [],
+        "citation_count": 0,
+        "doi": null,
+        "url": null,
+        "source": "SciFact"
+      }
+    ],
+    "discovery": {
+      "plan": {
+        "search_queries": [
+          "cervical cancer incidence trends decline population-based registry",
+          "cervical cancer incidence rate reduction HPV vaccination screening",
+          "cervical cancer incidence time trends by age and region",
+          "cervical cancer incidence decline high-income versus low-income countries"
+        ],
+        "facets": [
+          "cervical cancer",
+          "incidence",
+          "trend",
+          "HPV vaccination",
+          "screening"
+        ],
+        "stop_when": "已获得2篇直接报告宫颈癌发病率下降趋势的同行评议文献，且覆盖趋势数据与主要驱动因素（筛查/HPV疫苗）"
+      },
+      "rounds": [
+        {
+          "query": "cervical cancer incidence trends decline population-based registry",
+          "intent": "initial",
+          "reason": "首轮按计划选取高精度趋势查询，limit 取总量一半以保留补查空间。",
+          "requested": 2,
+          "ranking": {
+            "mode": "fusion",
+            "candidates": 2,
+            "reranked": 0
+          },
+          "returned": 2,
+          "duplicates": 0,
+          "unusable": 0,
+          "off_topic": 0,
+          "added": 1,
+          "total": 1,
+          "facet_counts": {
+            "cervical cancer": 1,
+            "incidence": 1,
+            "trend": 1,
+            "HPV vaccination": 0,
+            "screening": 1
+          },
+          "sample_titles": [
+            "Mass screening programmes and trends in cervical cancer in Finland and the Netherlands."
+          ],
+          "fetched_at": "SciFact-v1"
+        },
+        {
+          "query": "cervical cancer incidence rate reduction HPV vaccination screening",
+          "intent": "supplement",
+          "reason": "已有趋势类文献，补查缺失的HPV疫苗接种驱动因素以覆盖stop_when要求。",
+          "requested": 2,
+          "ranking": {
+            "mode": "fusion",
+            "candidates": 2,
+            "reranked": 0
+          },
+          "returned": 2,
+          "duplicates": 0,
+          "unusable": 0,
+          "off_topic": 0,
+          "added": 1,
+          "total": 2,
+          "facet_counts": {
+            "cervical cancer": 2,
+            "incidence": 1,
+            "trend": 1,
+            "HPV vaccination": 0,
+            "screening": 2
+          },
+          "sample_titles": [
+            "Rate of cervical cancer, severe intraepithelial neoplasia, and adenocarcinoma in situ in primary HPV DNA screening with cytology triage: randomised st"
+          ],
+          "fetched_at": "SciFact-v1"
+        }
+      ],
+      "decision": {
+        "reason": "paper_limit",
+        "summary": "停止检索（paper_limit），保留 2 篇论文",
+        "round_count": 2
+      }
+    },
+    "claims": [
+      {
+        "id": 1,
+        "paper_id": 1,
+        "subject": "women aged 30-60 in Finland and the Netherlands",
+        "intervention": "national cervical cancer screening programmes",
+        "conclusion": "incidence and mortality rates declined more in Finland than in the Netherlands",
+        "evidence_quote": "Incidence and mortality rates have declined more in Finland.",
+        "direction": "positive"
+      },
+      {
+        "id": 2,
+        "paper_id": 1,
+        "subject": "women in Finland",
+        "intervention": "cervical cancer screening programme",
+        "conclusion": "age-adjusted incidence was 4.0 and mortality 0.9 per 100,000 woman-years in 2003",
+        "evidence_quote": "In 2003, age-adjusted incidence and mortality in Finland were 4.0 and 0.9 and in the Netherlands 4.9 and 1.4 per 100,000 woman-years, respectively.",
+        "direction": "neutral"
+      },
+      {
+        "id": 3,
+        "paper_id": 1,
+        "subject": "women in the Netherlands",
+        "intervention": "cervical cancer screening programme",
+        "conclusion": "age-adjusted incidence was 4.9 and mortality 1.4 per 100,000 woman-years in 2003",
+        "evidence_quote": "In 2003, age-adjusted incidence and mortality in Finland were 4.0 and 0.9 and in the Netherlands 4.9 and 1.4 per 100,000 woman-years, respectively.",
+        "direction": "neutral"
+      },
+      {
+        "id": 4,
+        "paper_id": 1,
+        "subject": "women in Finland and the Netherlands",
+        "intervention": "excess smear use",
+        "conclusion": "excess smear use was 121 per 1,000 women in Finland versus 24 in the Netherlands over 5 years",
+        "evidence_quote": "Excess smear use in the Netherlands was estimated to be 24 per 1,000 women during a 5-year interval compared to 121 in Finland.",
+        "direction": "neutral"
+      },
+      {
+        "id": 5,
+        "paper_id": 1,
+        "subject": "women in Finland",
+        "intervention": "screening programme",
+        "conclusion": "mortality decline in Finland seems almost completely related to the screening programme",
+        "evidence_quote": "The decline in mortality in Finland seems to be almost completely related to the screening programme whereas in the Netherlands it was initially considered to be a natural decline.",
+        "direction": "positive"
+      },
+      {
+        "id": 6,
+        "paper_id": 2,
+        "subject": "women aged 30-60 invited to cervical cancer screening",
+        "intervention": "primary HPV DNA screening with cytology triage",
+        "conclusion": "relative rate of CIN III+ was 1.44 versus conventional cytology among all invited women",
+        "evidence_quote": "The relative rate of CIN III+ in the HPV arm versus the conventional arm was 1.44 (95% confidence interval 1.01 to 2.05) among all women invited for screening",
+        "direction": "positive"
+      },
+      {
+        "id": 7,
+        "paper_id": 2,
+        "subject": "women aged 30-60 who attended cervical cancer screening",
+        "intervention": "primary HPV DNA screening with cytology triage",
+        "conclusion": "relative rate of CIN III+ was 1.77 versus conventional cytology among attendees",
+        "evidence_quote": "1.77 (1.16 to 2.74) among those who attended.",
+        "direction": "positive"
+      },
+      {
+        "id": 8,
+        "paper_id": 2,
+        "subject": "women with a normal or negative screening test result",
+        "intervention": "primary HPV DNA screening with cytology triage",
+        "conclusion": "relative rate of subsequent CIN III+ was 0.28, not statistically significant",
+        "evidence_quote": "Among women with a normal or negative test result, the relative rate of subsequent CIN III+ was 0.28 (0.04 to 1.17).",
+        "direction": "neutral"
+      },
+      {
+        "id": 9,
+        "paper_id": 2,
+        "subject": "women aged 30-60 invited to cervical cancer screening",
+        "intervention": "primary HPV DNA screening with cytology triage",
+        "conclusion": "rate of cervical cancer was 0.75 versus conventional cytology, with wide confidence interval",
+        "evidence_quote": "The rate of cervical cancer between arms was 0.75 (0.25 to 2.16) among women invited for screening",
+        "direction": "neutral"
+      },
+      {
+        "id": 10,
+        "paper_id": 2,
+        "subject": "women aged 30-60 who attended cervical cancer screening",
+        "intervention": "primary HPV DNA screening with cytology triage",
+        "conclusion": "rate of cervical cancer was 1.98 versus conventional cytology, with wide confidence interval",
+        "evidence_quote": "1.98 (0.52 to 9.38) among those who attended.",
+        "direction": "neutral"
+      }
+    ],
+    "matrix": [
+      [
+        {
+          "relation": "support",
+          "confidence": 1.0,
+          "reason": "Self-comparison."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Claim a compares countries' declines; b gives Finland's 2003 rates only, no comparison."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Claim a compares declines; b reports Netherlands 2003 rates only, no comparative outcome."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different intervention (excess smear use) and outcome; not comparable to screening-related declines."
+        },
+        {
+          "relation": "support",
+          "confidence": 0.7,
+          "reason": "Both indicate Finland's screening programme associated with mortality decline; consistent direction."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different intervention (HPV DNA screening) and outcome (CIN III+ detection); not comparable."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different intervention (HPV DNA screening) and outcome (CIN III+ detection); not comparable."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different subjects and interventions: national programmes comparison versus HPV screening in test-negative women."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.88,
+          "reason": "Different interventions and outcomes: national programme comparison versus HPV versus cytology trial."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.88,
+          "reason": "Different interventions and outcomes: national programme comparison versus HPV versus cytology trial."
+        }
+      ],
+      [
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Claim a compares countries' declines; b gives Finland's 2003 rates only, no comparison."
+        },
+        {
+          "relation": "support",
+          "confidence": 1.0,
+          "reason": "Self-comparison."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Different countries and separate descriptive rates; no shared comparison or directional claim."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes: screening programme rates versus excess smear use."
+        },
+        {
+          "relation": "support",
+          "confidence": 0.6,
+          "reason": "Same subject and screening programme; low Finnish rates align with mortality decline attributed to screening."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "A reports national incidence/mortality rates; B compares HPV vs cytology screening. Different interventions and outcomes."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "A reports national rates; B compares screening methods on CIN III+ among attendees. Different interventions and outcomes."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "A reports national incidence/mortality; B reports subsequent CIN III+ after negative tests. Different interventions and outcomes."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.88,
+          "reason": "A reports national rates; B compares HPV vs cytology cancer rates. Different interventions and outcomes."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.88,
+          "reason": "A reports national rates; B compares HPV vs cytology cancer rates among attendees. Different interventions and outcomes."
+        }
+      ],
+      [
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Claim a compares declines; b reports Netherlands 2003 rates only, no comparative outcome."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Different countries and separate descriptive rates; no shared comparison or directional claim."
+        },
+        {
+          "relation": "support",
+          "confidence": 1.0,
+          "reason": "Self-comparison."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "A reports incidence/mortality rates; B compares excess smear use between countries. Different interventions and outcomes."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different countries and different outcome measures; not directly comparable."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes; Dutch incidence/mortality vs HPV screening CIN III+ rates."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes; Dutch incidence/mortality vs HPV screening CIN III+ rates."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes; Dutch incidence/mortality vs subsequent CIN III+ rates."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes; Dutch incidence/mortality vs HPV screening cancer rates."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes; Dutch incidence/mortality vs HPV screening cancer rates."
+        }
+      ],
+      [
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different intervention (excess smear use) and outcome; not comparable to screening-related declines."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes: screening programme rates versus excess smear use."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "A reports incidence/mortality rates; B compares excess smear use between countries. Different interventions and outcomes."
+        },
+        {
+          "relation": "support",
+          "confidence": 1.0,
+          "reason": "Self-comparison."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions: excess smear use comparison versus screening programme mortality effect."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.92,
+          "reason": "Different interventions and outcomes: smear use rates versus HPV screening CIN III+ rates."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.92,
+          "reason": "Different interventions and outcomes: smear use rates versus HPV screening CIN III+ rates."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.93,
+          "reason": "Different interventions and outcomes: smear use rates versus subsequent CIN III+ after HPV screening."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.92,
+          "reason": "Different interventions and outcomes: smear use rates versus cervical cancer rates under HPV screening."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.92,
+          "reason": "Different interventions and outcomes: smear use rates versus cervical cancer rates under HPV screening."
+        }
+      ],
+      [
+        {
+          "relation": "support",
+          "confidence": 0.7,
+          "reason": "Both indicate Finland's screening programme associated with mortality decline; consistent direction."
+        },
+        {
+          "relation": "support",
+          "confidence": 0.6,
+          "reason": "Same subject and screening programme; low Finnish rates align with mortality decline attributed to screening."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different countries and different outcome measures; not directly comparable."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions: excess smear use comparison versus screening programme mortality effect."
+        },
+        {
+          "relation": "support",
+          "confidence": 1.0,
+          "reason": "Self-comparison."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes: national screening programme mortality vs HPV DNA screening CIN III+ rates."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes: programme-related mortality decline vs HPV screening CIN III+ among attendees."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.92,
+          "reason": "Different interventions and outcomes: mortality decline vs subsequent CIN III+ after negative HPV screening."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes: mortality decline vs cervical cancer rate under HPV screening."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes: mortality decline vs cervical cancer rate among attendees under HPV screening."
+        }
+      ],
+      [
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different intervention (HPV DNA screening) and outcome (CIN III+ detection); not comparable."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "A reports national incidence/mortality rates; B compares HPV vs cytology screening. Different interventions and outcomes."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes; Dutch incidence/mortality vs HPV screening CIN III+ rates."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.92,
+          "reason": "Different interventions and outcomes: smear use rates versus HPV screening CIN III+ rates."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes: national screening programme mortality vs HPV DNA screening CIN III+ rates."
+        },
+        {
+          "relation": "support",
+          "confidence": 1.0,
+          "reason": "Self-comparison."
+        },
+        {
+          "relation": "support",
+          "confidence": 0.85,
+          "reason": "Same intervention and outcome; both show higher CIN III+ rates with HPV screening, differing only by population."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different populations: all invited women vs women with negative test; different outcome timing."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Same population and intervention but different outcomes: CIN III+ vs cervical cancer."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Different populations (invited vs attendees) and different outcomes (CIN III+ vs cancer)."
+        }
+      ],
+      [
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different intervention (HPV DNA screening) and outcome (CIN III+ detection); not comparable."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "A reports national rates; B compares screening methods on CIN III+ among attendees. Different interventions and outcomes."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes; Dutch incidence/mortality vs HPV screening CIN III+ rates."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.92,
+          "reason": "Different interventions and outcomes: smear use rates versus HPV screening CIN III+ rates."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes: programme-related mortality decline vs HPV screening CIN III+ among attendees."
+        },
+        {
+          "relation": "support",
+          "confidence": 0.85,
+          "reason": "Same intervention and outcome; both show higher CIN III+ rates with HPV screening, differing only by population."
+        },
+        {
+          "relation": "support",
+          "confidence": 1.0,
+          "reason": "Self-comparison."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different populations: attendees vs women with negative test; different outcome timing."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Different populations (attendees vs invited) and different outcomes (CIN III+ vs cancer)."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Same population and intervention but different outcomes: CIN III+ vs cervical cancer."
+        }
+      ],
+      [
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different subjects and interventions: national programmes comparison versus HPV screening in test-negative women."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "A reports national incidence/mortality; B reports subsequent CIN III+ after negative tests. Different interventions and outcomes."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes; Dutch incidence/mortality vs subsequent CIN III+ rates."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.93,
+          "reason": "Different interventions and outcomes: smear use rates versus subsequent CIN III+ after HPV screening."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.92,
+          "reason": "Different interventions and outcomes: mortality decline vs subsequent CIN III+ after negative HPV screening."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different populations: all invited women vs women with negative test; different outcome timing."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different populations: attendees vs women with negative test; different outcome timing."
+        },
+        {
+          "relation": "support",
+          "confidence": 1.0,
+          "reason": "Self-comparison."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Different outcomes (CIN III+ vs cervical cancer) and different subject populations; not directly comparable."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Different outcomes (CIN III+ vs cervical cancer) and different subject populations; not directly comparable."
+        }
+      ],
+      [
+        {
+          "relation": "unrelated",
+          "confidence": 0.88,
+          "reason": "Different interventions and outcomes: national programme comparison versus HPV versus cytology trial."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.88,
+          "reason": "A reports national rates; B compares HPV vs cytology cancer rates. Different interventions and outcomes."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes; Dutch incidence/mortality vs HPV screening cancer rates."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.92,
+          "reason": "Different interventions and outcomes: smear use rates versus cervical cancer rates under HPV screening."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes: mortality decline vs cervical cancer rate under HPV screening."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Same population and intervention but different outcomes: CIN III+ vs cervical cancer."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Different populations (attendees vs invited) and different outcomes (CIN III+ vs cancer)."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Different outcomes (CIN III+ vs cervical cancer) and different subject populations; not directly comparable."
+        },
+        {
+          "relation": "support",
+          "confidence": 1.0,
+          "reason": "Self-comparison."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.7,
+          "reason": "Same intervention and outcome but different populations (invited vs attended) and both neutral with wide CIs."
+        }
+      ],
+      [
+        {
+          "relation": "unrelated",
+          "confidence": 0.88,
+          "reason": "Different interventions and outcomes: national programme comparison versus HPV versus cytology trial."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.88,
+          "reason": "A reports national rates; B compares HPV vs cytology cancer rates among attendees. Different interventions and outcomes."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes; Dutch incidence/mortality vs HPV screening cancer rates."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.92,
+          "reason": "Different interventions and outcomes: smear use rates versus cervical cancer rates under HPV screening."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.9,
+          "reason": "Different interventions and outcomes: mortality decline vs cervical cancer rate among attendees under HPV screening."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Different populations (invited vs attendees) and different outcomes (CIN III+ vs cancer)."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Same population and intervention but different outcomes: CIN III+ vs cervical cancer."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.85,
+          "reason": "Different outcomes (CIN III+ vs cervical cancer) and different subject populations; not directly comparable."
+        },
+        {
+          "relation": "unrelated",
+          "confidence": 0.7,
+          "reason": "Same intervention and outcome but different populations (invited vs attended) and both neutral with wide CIs."
+        },
+        {
+          "relation": "support",
+          "confidence": 1.0,
+          "reason": "Self-comparison."
+        }
+      ]
+    ],
+    "stats": {
+      "papers_count": 2,
+      "claims_count": 10,
+      "contradict_pairs": 0,
+      "support_pairs": 3
+    },
+    "timeline": [],
+    "data_fetched_at": "SciFact-v1",
+    "review": "关于宫颈癌发病率的变化趋势，现有研究在筛查项目与发病率下降的关联上呈现较多共识，但证据基础仍较为有限。[1] 对芬兰与荷兰两国国家筛查项目的比较显示，两国妇女的年龄标化发病率与死亡率均有所下降，其中芬兰的降幅更为明显，2003 年芬兰发病率与死亡率分别为每 10 万妇女年 4.0 与 0.9，荷兰则为 4.9 与 1.4；该研究进一步指出，芬兰的死亡率下降几乎完全可归因于筛查项目，而荷兰的下降最初被认为是自然趋势。值得注意的是，芬兰的过度涂片使用量为每 1000 名妇女 121 次，远高于荷兰的 24 次，提示两国筛查强度存在差异，这可能解释降幅的不同。与之相对，[2] 的随机对照研究并未直接报告发病率下降，而是比较了以 HPV DNA 初筛联合细胞学分流与常规细胞学的效果：在受邀妇女中 CIN III+ 的相对率为 1.44，在参与者中为 1.77，而宫颈癌发生率在两臂间分别为 0.75 与 1.98，置信区间较宽，方向并不一致。总体而言，现有证据支持筛查项目与发病率下降相关，但研究数量少、设计异质，尚不足以就不同筛查策略的长期效果作出确定结论。",
+    "review_meta": {
+      "elapsed_ms": 3536,
+      "input_tokens": 1711,
+      "output_tokens": 298,
+      "model": "deepseek-flash"
+    },
+    "recommendations": {
+      "questions": [
+        {
+          "title": "芬兰与荷兰宫颈癌发病率下降差异是否由筛查组织方式与过度筛查差异解释？",
+          "desc": "核心观点显示芬兰发病率与死亡率下降幅度大于荷兰，同时芬兰5年超额涂片使用量远高于荷兰（121/1000 vs 24/1000）。可切入比较两国筛查邀请制度、筛查间隔、覆盖率和过度筛查程度，量化筛查强度对发病率下降的贡献，并评估过度筛查的成本与获益。",
+          "sources": [
+            "C0",
+            "C1",
+            "C2",
+            "C3"
+          ],
+          "priority": "high"
+        },
+        {
+          "title": "芬兰死亡率下降是否几乎完全归因于筛查项目？",
+          "desc": "C4提出芬兰死亡率下降几乎完全与筛查项目相关，但缺乏与荷兰等对照国家的直接比较。可设计跨国比较或中断时间序列分析，分离筛查项目、治疗改进、HPV流行变化等因素对死亡率下降的贡献。",
+          "sources": [
+            "C0",
+            "C4"
+          ],
+          "priority": "high"
+        },
+        {
+          "title": "新型筛查技术对CIN III+检出率升高是否转化为宫颈癌发病率下降？",
+          "desc": "C5与C6显示受邀者和实际参加者中CIN III+相对率分别为1.44和1.77，但C8与C9显示宫颈癌相对率置信区间宽且方向不一致。可研究检出率提升与长期宫颈癌发病率、过度诊断之间的关系，评估筛查技术的净获益。",
+          "sources": [
+            "C5",
+            "C6",
+            "C8",
+            "C9"
+          ],
+          "priority": "high"
+        },
+        {
+          "title": "筛查阴性后后续CIN III+风险降低是否具有统计学与临床意义？",
+          "desc": "C7显示筛查阴性者后续CIN III+相对率为0.28但无统计学显著性。可扩大样本或延长随访，评估阴性结果的保护持续时间，并探讨不同筛查技术对阴性预测值的影响。",
+          "sources": [
+            "C7"
+          ],
+          "priority": "medium"
+        },
+        {
+          "title": "芬兰与荷兰发病率绝对水平差异（4.0 vs 4.9/10万）的驱动因素是什么？",
+          "desc": "C1与C2给出2003年两国年龄标化发病率和死亡率绝对水平。可比较两国年龄结构、HPV疫苗接种史、筛查覆盖率与治疗可及性，解释绝对水平差异并预测未来趋势。",
+          "sources": [
+            "C1",
+            "C2"
+          ],
+          "priority": "medium"
+        }
+      ],
+      "methods": [
+        {
+          "title": "跨国中断时间序列与双重差分分析",
+          "desc": "利用芬兰与荷兰筛查项目引入时间差异，构建中断时间序列和双重差分模型，估计筛查项目对发病率和死亡率的因果效应，控制年龄、时期和HPV流行趋势。",
+          "sources": [
+            "C0",
+            "C4"
+          ],
+          "priority": "high"
+        },
+        {
+          "title": "筛查技术比较的随机对照或队列长期随访",
+          "desc": "针对C5-C9中CIN III+与宫颈癌相对率，延长随访并扩大样本，比较新型筛查技术与传统细胞学对长期宫颈癌发病率和过度诊断的影响。",
+          "sources": [
+            "C5",
+            "C6",
+            "C8",
+            "C9"
+          ],
+          "priority": "high"
+        },
+        {
+          "title": "筛查强度与过度筛查的生态学比较研究",
+          "desc": "以两国筛查邀请率、涂片使用量和筛查间隔为暴露变量，关联发病率与死亡率下降幅度，量化超额筛查的边际获益与成本。",
+          "sources": [
+            "C3",
+            "C0"
+          ],
+          "priority": "medium"
+        },
+        {
+          "title": "阴性筛查结果保护期的生存分析",
+          "desc": "对筛查阴性人群进行长期随访，采用Kaplan-Meier和Cox模型估计后续CIN III+累积风险，评估阴性结果的保护持续时间及不同技术的阴性预测值。",
+          "sources": [
+            "C7"
+          ],
+          "priority": "medium"
+        }
+      ],
+      "meta": {
+        "elapsed_ms": 5584,
+        "input_tokens": 676,
+        "output_tokens": 769,
+        "model": "deepseek-flash"
+      }
+    },
+    "verification": {
+      "citation_coverage": 1.0,
+      "citation_coverage_basis": "fraction_of_papers_cited",
+      "cited_papers": [
+        1,
+        2
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "matrix_valid": true,
+      "structure_valid": true,
+      "verification_scope": "structure_only",
+      "content_verified": false,
+      "evidence_source": "abstract",
+      "grounded": null,
+      "warnings": [
+        "仅检查引用编号与矩阵结构，未核验引文是否支持结论；证据来自摘要。"
+      ],
+      "quote_audit": {
+        "total": 10,
+        "initial": 10,
+        "matched": 10,
+        "matches": {
+          "1": {
+            "start": 864,
+            "end": 924,
+            "text": "Incidence and mortality rates have declined more in Finland.",
+            "source": "extraction"
+          },
+          "2": {
+            "start": 925,
+            "end": 1072,
+            "text": "In 2003, age-adjusted incidence and mortality in Finland were 4.0 and 0.9 and in the Netherlands 4.9 and 1.4 per 100,000 woman-years, respectively.",
+            "source": "extraction"
+          },
+          "3": {
+            "start": 925,
+            "end": 1072,
+            "text": "In 2003, age-adjusted incidence and mortality in Finland were 4.0 and 0.9 and in the Netherlands 4.9 and 1.4 per 100,000 woman-years, respectively.",
+            "source": "extraction"
+          },
+          "4": {
+            "start": 1073,
+            "end": 1200,
+            "text": "Excess smear use in the Netherlands was estimated to be 24 per 1,000 women during a 5-year interval compared to 121 in Finland.",
+            "source": "extraction"
+          },
+          "5": {
+            "start": 1201,
+            "end": 1381,
+            "text": "The decline in mortality in Finland seems to be almost completely related to the screening programme whereas in the Netherlands it was initially considered to be a natural decline.",
+            "source": "extraction"
+          },
+          "6": {
+            "start": 1105,
+            "end": 1263,
+            "text": "The relative rate of CIN III+ in the HPV arm versus the conventional arm was 1.44 (95% confidence interval 1.01 to 2.05) among all women invited for screening",
+            "source": "extraction"
+          },
+          "7": {
+            "start": 1268,
+            "end": 1313,
+            "text": "1.77 (1.16 to 2.74) among those who attended.",
+            "source": "extraction"
+          },
+          "8": {
+            "start": 1314,
+            "end": 1430,
+            "text": "Among women with a normal or negative test result, the relative rate of subsequent CIN III+ was 0.28 (0.04 to 1.17).",
+            "source": "extraction"
+          },
+          "9": {
+            "start": 1431,
+            "end": 1529,
+            "text": "The rate of cervical cancer between arms was 0.75 (0.25 to 2.16) among women invited for screening",
+            "source": "extraction"
+          },
+          "10": {
+            "start": 1534,
+            "end": 1579,
+            "text": "1.98 (0.52 to 9.38) among those who attended.",
+            "source": "extraction"
+          }
+        },
+        "repair_status": "skipped",
+        "attempted_ids": [],
+        "usage": {}
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "plan_research",
+      "status": "failed"
+    },
+    {
+      "name": "plan_research",
+      "status": "success"
+    },
+    {
+      "name": "search_papers",
+      "status": "success"
+    },
+    {
+      "name": "search_papers",
+      "status": "success"
+    },
+    {
+      "name": "extract_claims",
+      "status": "success"
+    },
+    {
+      "name": "classify_relations",
+      "status": "success"
+    },
+    {
+      "name": "generate_review",
+      "status": "success"
+    },
+    {
+      "name": "recommend_directions",
+      "status": "success"
+    },
+    {
+      "name": "verify_evidence",
+      "status": "success"
+    },
+    {
+      "name": "finalize_report",
+      "status": "success"
+    }
+  ]
+}

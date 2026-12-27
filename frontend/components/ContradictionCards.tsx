@@ -1,8 +1,8 @@
 /**
  * ContradictionCards · 模块 3 · 矛盾对卡片列表
  * ------------------------------------------------
- * 从 N×N 矩阵抽出上三角的 contradict 对, 按置信度分 "强 / 中等" 两档
- * (confidence ≥ 0.75 强, 0.5 ≤ c < 0.75 中等, < 0.5 丢弃)
+ * 从矩阵上三角抽取潜在矛盾主张对，按未经校准的判定分数筛选。
+ * 分数不代表矛盾强度、准确率或证据质量。
  *
  * 卡片结构:
  *   ┌────────────────────────────────────────────┐
@@ -38,8 +38,8 @@ interface Pair {
 }
 
 const STRENGTH_LABEL: Record<Strength, string> = {
-  strong: "强矛盾",
-  medium: "中等矛盾",
+  strong: "判定分数 ≥ 0.75",
+  medium: "判定分数 0.50–0.75（不含）",
 };
 
 export default function ContradictionCards({ claims, matrix, papers }: Props) {
@@ -95,7 +95,7 @@ export default function ContradictionCards({ claims, matrix, papers }: Props) {
           className="flex items-center gap-3 text-left transition-opacity hover:opacity-80"
           aria-expanded={sectionOpen}
         >
-          <h2 className="text-17 font-medium text-text-primary">核心矛盾对</h2>
+          <h2 className="text-17 font-medium text-text-primary">潜在矛盾主张对</h2>
           <span className="num text-12 text-text-muted">· {pairs.length} 对</span>
           <span className="text-12 text-text-muted">
             {sectionOpen ? "收起 ▴" : "展开 ▾"}
@@ -103,19 +103,22 @@ export default function ContradictionCards({ claims, matrix, papers }: Props) {
         </button>
 
         {sectionOpen && (
-          <div className="flex items-center gap-1 rounded border border-border bg-bg-elevated p-1 text-12">
+          <div className="flex flex-wrap items-center gap-1 rounded border border-border bg-bg-elevated p-1 text-12">
             <FilterChip current={filter} value="all" onClick={setFilter}>
               全部 · {pairs.length}
             </FilterChip>
             <FilterChip current={filter} value="strong" onClick={setFilter}>
-              仅强 · {strongCount}
+              ≥ 0.75 · {strongCount}
             </FilterChip>
             <FilterChip current={filter} value="medium" onClick={setFilter}>
-              仅中等 · {mediumCount}
+              0.50–0.75 · {mediumCount}
             </FilterChip>
           </div>
         )}
       </header>
+      <p className="px-6 py-3 text-13 leading-relaxed text-text-secondary">
+        仅展示模型判定分数 ≥ 0.50 的主张对。分数未经准确率校准，不表示矛盾强度或证据质量；请结合研究条件核验。
+      </p>
 
       {/* 卡片列表 (折叠时整体不渲染) */}
       {sectionOpen && (
@@ -130,7 +133,7 @@ export default function ContradictionCards({ claims, matrix, papers }: Props) {
             const claimB = claims[pair.j];
             const paperA = paperById.get(claimA.paper_id);
             const paperB = paperById.get(claimB.paper_id);
-            const conf = Math.round(pair.relation.confidence * 100);
+            const conf = pair.relation.confidence.toFixed(2);
             const isOpen = openIdx === idx;
 
             return (
@@ -161,16 +164,16 @@ export default function ContradictionCards({ claims, matrix, papers }: Props) {
 
                   {/* VS + 置信度 */}
                   <div className="flex flex-row items-center justify-center gap-3 md:flex-col md:py-2">
-                    <span className="text-11 uppercase tracking-label text-text-muted">
+                    <span className="text-12 uppercase tracking-label text-text-muted">
                       {STRENGTH_LABEL[pair.strength]}
                     </span>
                     <span className="flex items-center gap-2">
                       <span className="h-[6px] w-[6px] rounded-sm bg-accent-conflict" />
                       <span className="num text-14 text-accent-conflict">
-                        {conf}%
+                        {conf}
                       </span>
                     </span>
-                    <span className="text-11 text-text-muted">
+                    <span className="text-12 text-text-muted">
                       {isOpen ? "收起 ▴" : "展开 ▾"}
                     </span>
                   </div>

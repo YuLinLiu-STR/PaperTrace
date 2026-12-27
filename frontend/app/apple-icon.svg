@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
-  <!-- iOS 要求圆角由系统做, 我们用深色背景满格即可 -->
-  <rect width="180" height="180" fill="#0B0D1A"/>
-  <!-- 两个错位方块, 留白更宽松 -->
-  <rect x="36" y="48" width="72" height="72" rx="14" fill="#4ADE80"/>
-  <rect x="72" y="84" width="72" height="72" rx="14" fill="#FFB547"/>
-  <!-- 紫色重叠, 呼应争论 -->
-  <rect x="72" y="84" width="36" height="36" fill="#B4AEFF" opacity="0.35"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none"><g stroke="#6164ac" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"><path d="M24 40C18 35 11 33 3 33V12q12 1 21 10 9-9 21-10v21q-12 0-21 7Z"/><path d="M24 39V22M9 7q10 3 15 10Q29 10 39 7M4 19q10 0 20 9 10-9 20-9M4 26q10 0 20 8 10-8 20-8"/></g></svg>

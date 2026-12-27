@@ -1,524 +1,275 @@
-/**
- * PaperTrace 首页 (v3 · luxurious)
- * ==================================
- * 重构要点:
- *   1) Hero 标题用三色立场词 (争论琥珀 / 共识翡翠 / 分歧紫) 体现项目核心
- *   2) 副标题使用 Noto Serif SC, 衬线学术风
- *   3) 关键流程 chip 用 color-coded dot, 不再单色文本
- *   4) 输入卡加 hairline corner + 聚焦时的 brand 渐变光环
- *   5) "工作原理" 四步每步独立 accent 色
- *   6) 新增完整 #about 章节, 修复死链
- *   7) 顶部装饰横线网格 + 双径向光晕保留
- */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+  ArrowUp,
+  ArrowUpLeft,
+  ArrowUpRight,
+  BookOpenText,
+  Brain,
+  Columns2,
+  Scale,
+  BookOpen,
+  ChevronDown,
+  Dna,
+  Globe2,
+  Leaf,
+  LoaderCircle,
+  MessagesSquare,
+  Moon,
+  RefreshCw,
+  SlidersHorizontal,
+  Wind,
+  X,
+} from "lucide-react";
+import Workspace, { remember } from "@/components/Workspace";
 import { startAnalysis } from "@/lib/api";
-import HeroSplash from "@/components/HeroSplash";
 
-// 同一会话只展示启动屏一次, 二次进入直接跳过
-const SPLASH_SESSION_KEY = "papertrace.splash.seen";
+const prompts = [
+  { icon: Brain, field: "人工智能", question: "检索增强能减少大模型的幻觉吗？" },
+  { icon: Moon, field: "认知科学", question: "睡眠不足会如何影响工作记忆与注意力？" },
+  { icon: Leaf, field: "环境科学", question: "城市绿地能否缓解居民的长期心理压力？" },
+  { icon: MessagesSquare, field: "组织行为", question: "远程办公对知识工作者的生产力有何影响？" },
+  { icon: Dna, field: "生命科学", question: "运动强度与健康老龄化之间有什么关联？" },
+  { icon: Wind, field: "能源研究", question: "海上风电场如何影响周边海洋生态系统？" },
+];
 
-// —— 可快速编辑的常量 —— //
-const SUGGESTED_QUERIES = [
-  "intermittent fasting health effects",
-  "remote work productivity",
-  "sleep deprivation cognition",
-  "low-carb vs low-fat diet",
-] as const;
-
+const templates = [
+  { icon: Columns2, field: "比较方法", question: "在【应用场景】中，【方法 A】与【方法 B】的效果有何差异？" },
+  {
+    icon: Scale,
+    field: "核对争议",
+    question: "关于【研究主张】，哪些研究支持或质疑它？研究条件有哪些差异？",
+  },
+  { icon: BookOpen, field: "梳理进展", question: "【研究领域】有哪些主要方法？现有证据还存在哪些局限？" },
+];
+const placeholder = /【(?:应用场景|方法 A|方法 B|研究主张|研究领域)】/;
 export default function HomePage() {
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(20);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [focused, setFocused] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [templateMode, setTemplateMode] = useState(false);
+  const [group, setGroup] = useState(0);
+  const [panel, setPanel] = useState<"limit" | "sources" | null>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const router = useRouter();
-
-  // 启动屏: 默认显示 (SSR 不读 sessionStorage); 客户端挂载后查 sessionStorage,
-  // 已看过则立即收起, 避免 hydration 错配
-  const [showSplash, setShowSplash] = useState(true);
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.sessionStorage.getItem(SPLASH_SESSION_KEY) === "1") {
-      const frame = window.requestAnimationFrame(() => setShowSplash(false));
-      return () => window.cancelAnimationFrame(frame);
-    }
-  }, []);
-  const dismissSplash = () => {
-    setShowSplash(false);
-    try {
-      window.sessionStorage.setItem(SPLASH_SESSION_KEY, "1");
-    } catch {
-      /* sessionStorage 不可用时忽略 */
-    }
-  };
-
-  const submit = async (overrideQuery?: string) => {
-    const finalQuery = (overrideQuery ?? query).trim();
-    if (!finalQuery) {
-      setError("请先输入研究问题");
+  function fill(value: string) {
+    setPanel(null);
+    setError("");
+    setQuery(value);
+    input.current?.focus();
+    const match = placeholder.exec(value);
+    if (match)
+      requestAnimationFrame(() =>
+        input.current?.setSelectionRange(match.index, match.index + match[0].length),
+      );
+  }
+  async function submit() {
+    const q = query.trim();
+    if (!q || busy || placeholder.test(q)) {
+      input.current?.focus();
       return;
     }
-    setError(null);
-    setSubmitting(true);
+    setBusy(true);
+    setError("");
+    setPanel(null);
     try {
-      const res = await startAnalysis(finalQuery, limit);
-      router.push(`/result/${res.task_id}`);
-    } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : "未知错误";
-      setError(message);
-      setSubmitting(false);
+      const { task_id } = await startAnalysis(q, limit);
+      remember(task_id, q, limit);
+      router.push("/result/" + encodeURIComponent(task_id));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "暂时无法创建研究，请稍后重试。");
+      setBusy(false);
     }
-  };
-
+  }
   return (
-    <>
-      {/* 启动屏: 粒子网络 + 浮动论文 + 序列动画, 点 CTA 后淡出 */}
-      {showSplash && <HeroSplash onEnter={dismissSplash} />}
-
-    <div
-      className="relative flex min-h-screen flex-col text-text-primary"
-      style={{
-        background: `
-          radial-gradient(ellipse at 18% 14%, rgba(139,127,255,0.10) 0%, transparent 55%),
-          radial-gradient(ellipse at 82% 86%, rgba(255,181,71,0.06) 0%, transparent 55%),
-          radial-gradient(ellipse at 50% 0%, rgba(74,222,128,0.04) 0%, transparent 40%),
-          #111428
-        `,
+    <Workspace
+      onNew={() => {
+        fill("");
+        setLimit(20);
       }}
+      actions={
+        <Link className="example" href="/result/example">
+          <BookOpenText />
+          查看示例报告
+          <ArrowUpRight />
+        </Link>
+      }
     >
-      {/* 顶部装饰: 极淡的横线网格, 仅在 Hero 上方 */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-[0.35]"
-        style={{
-          background:
-            "repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.025) 39px, rgba(255,255,255,0.025) 40px)",
-          maskImage: "linear-gradient(to bottom, black 0%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(to bottom, black 0%, transparent 100%)",
-        }}
-      />
-
-      {/* ===== 顶部导航 ===== */}
-      <nav className="relative z-10 border-b border-border/70">
-        <div className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <LogoMark />
-            <span className="text-15 font-medium tracking-wide">
-              <span className="text-text-primary">Paper</span>
-              <span className="text-brand">Trace</span>
-            </span>
-            <span
-              className="ml-2 rounded-sm border border-brand/30 bg-brand/5 px-1.5 py-[1px] text-10 font-medium uppercase tracking-label text-brand"
-            >
-              v0.1
-            </span>
-          </div>
-          <div className="hidden items-center gap-6 text-13 text-text-secondary md:flex">
-            <a href="#how" className="transition-colors hover:text-text-primary">
-              工作原理
-            </a>
-            <a href="#about" className="transition-colors hover:text-text-primary">
-              关于
-            </a>
-            <a
-              href="https://github.com"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 transition-colors hover:text-text-primary"
-            >
-              GitHub
-              <span className="text-10 text-text-muted">↗</span>
-            </a>
-          </div>
-        </div>
-      </nav>
-
-      {/* ===== 主内容 (整体居中) =====
-       * Hero (徽章 / 三色标题 / 副标题 / 流程链) 已经在 HeroSplash 启动屏里展示过,
-       * 这里不再重复, 用户从 splash 进入后直接看到输入卡, 节奏更紧凑.
-       */}
-      <main className="relative z-10 mx-auto flex w-full max-w-[760px] flex-1 flex-col items-center px-6 py-10 md:py-16">
-        {/* 输入卡 */}
-        <section
-          className="relative w-full overflow-hidden rounded-lg border bg-bg-surface transition-colors"
-          style={{
-            borderColor: focused ? "rgba(180,174,255,0.45)" : "rgba(36,40,69,1)",
-            boxShadow: focused
-              ? "0 0 0 1px rgba(180,174,255,0.2), 0 0 40px -10px rgba(180,174,255,0.25)"
-              : "none",
-          }}
-        >
-          {/* 装饰角标: 四个 hairline 角 */}
-          <CornerBracket pos="tl" />
-          <CornerBracket pos="tr" />
-          <CornerBracket pos="bl" />
-          <CornerBracket pos="br" />
-
-          <div className="border-b border-border px-6 py-4 text-left">
-            <div className="flex items-center gap-2">
-              <span className="h-[6px] w-[6px] rounded-sm bg-brand" />
-              <div className="eyebrow text-brand">start</div>
-            </div>
-            <h2 className="mt-2 text-17 font-medium">研究问题</h2>
-          </div>
-
-          <div className="px-6 py-6 text-left">
-            {/* 输入框 */}
-            <label htmlFor="query" className="block text-12 text-text-secondary">
-              建议使用<span className="text-text-primary">英文</span>, 论文库以英文文献为主
-            </label>
-            <input
-              id="query"
-              type="text"
+      <main className="welcome">
+        <section className="home-center">
+          <h1>
+            Paper<span>Trace</span>
+          </h1>
+          <p className="intro">探索学术文献，追溯每个结论的依据</p>
+          <form
+            className="composer"
+            aria-busy={busy}
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit();
+            }}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setPanel(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setPanel(null);
+            }}
+          >
+            <textarea
+              aria-label="研究问题"
+              placeholder="提出研究问题，或输入中英文关键词…"
+              ref={input}
+              rows={2}
+              maxLength={300}
+              disabled={busy}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !submitting) submit();
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setError("");
               }}
-              placeholder="e.g. intermittent fasting health effects"
-              className="mt-2 w-full rounded border border-border bg-bg-elevated px-4 py-3 text-15 text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none"
-              disabled={submitting}
+              onKeyDown={(e) => {
+                if (!e.nativeEvent.isComposing && e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  submit();
+                }
+              }}
             />
-
-            {/* 建议词: 每个前面一个色点 */}
-            <div className="mt-3 flex flex-wrap gap-2">
-              {SUGGESTED_QUERIES.map((q, idx) => {
-                const dotColors = ["#B4AEFF", "#FFB547", "#4ADE80", "#7DD3FC"];
-                return (
-                  <button
-                    key={q}
-                    type="button"
-                    onClick={() => setQuery(q)}
-                    disabled={submitting}
-                    className="group inline-flex items-center gap-1.5 rounded-sm border border-border bg-bg-elevated/40 px-2.5 py-1 text-12 text-text-secondary transition-colors hover:border-border-strong hover:bg-bg-elevated hover:text-text-primary disabled:opacity-60"
-                  >
-                    <span
-                      aria-hidden
-                      className="h-[5px] w-[5px] rounded-full"
-                      style={{ background: dotColors[idx % dotColors.length] }}
-                    />
-                    {q}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* 论文数量 */}
-            <div className="mt-7">
-              <div className="flex items-baseline justify-between">
-                <label htmlFor="limit" className="text-13 text-text-secondary">
-                  论文数量
-                </label>
-                <span className="num text-12 text-text-muted">
-                  <span className="text-text-primary">{limit}</span> 篇
-                </span>
-              </div>
-              <input
-                id="limit"
-                type="range"
-                min={3}
-                max={30}
-                step={1}
-                value={limit}
-                onChange={(e) => setLimit(Number(e.target.value))}
-                disabled={submitting}
-                className="mt-3 w-full accent-brand"
-              />
-              <div className="mt-1 flex justify-between text-10 text-text-muted">
-                <span>3</span>
-                <span className="text-text-secondary">推荐 10 - 20</span>
-                <span>30</span>
-              </div>
-            </div>
-
-            {/* 主按钮 */}
-            <div className="mt-7">
+            <div className="composer-controls">
               <button
                 type="button"
-                onClick={() => submit()}
-                disabled={submitting}
-                className="group relative w-full overflow-hidden rounded border border-brand/60 bg-brand/10 px-5 py-3 text-15 font-medium text-brand transition-all hover:bg-brand/20 hover:shadow-[0_0_24px_-6px_rgba(180,174,255,0.5)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="source-btn"
+                aria-expanded={panel === "sources"}
+                onClick={() => setPanel(panel === "sources" ? null : "sources")}
               >
-                {submitting ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <span className="h-[10px] w-[10px] animate-pulse rounded-sm bg-brand" />
-                    正在提交任务 ...
-                  </span>
+                <Globe2 />
+                学术来源
+                <ChevronDown />
+              </button>
+              <button
+                type="button"
+                className="limit-btn"
+                aria-expanded={panel === "limit"}
+                onClick={() => setPanel(panel === "limit" ? null : "limit")}
+              >
+                <SlidersHorizontal />
+                最多 {limit} 篇<ChevronDown />
+              </button>
+              {!!query && <small>{query.length}/300</small>}
+              <button
+                type="submit"
+                className="primary go"
+                title={busy ? "正在创建研究" : "开始研究 (Enter)"}
+                disabled={busy || !query.trim() || placeholder.test(query)}
+                aria-label={busy ? "正在创建研究" : "开始研究"}
+              >
+                {busy ? (
+                  <LoaderCircle className="animate-spin" />
                 ) : (
-                  <span className="inline-flex items-center justify-center gap-2">
-                    <span aria-hidden className="text-brand/70">✦</span>
-                    开始分析
-                  </span>
+                  <>
+                    <span>开始研究</span>
+                    <ArrowUp />
+                  </>
                 )}
               </button>
             </div>
-
-            {error && (
-              <div className="mt-4 rounded border border-accent-conflict/40 bg-accent-conflict/10 px-3 py-2 text-13 text-accent-conflict">
-                {error}
-              </div>
+            {panel === "sources" && (
+              <aside className="popover" tabIndex={-1}>
+                <strong>
+                  <Globe2 size={16} />
+                  学术来源
+                </strong>
+                <p>优先在 OpenAlex 检索，未找到论文或请求失败时自动尝试 arXiv。</p>
+                <p>分析依据为论文摘要，结论请对照原文复核。</p>
+              </aside>
+            )}
+            {panel === "limit" && (
+              <aside className="popover adjust" tabIndex={-1}>
+                <strong>
+                  论文数量上限 <span>{limit} 篇</span>
+                </strong>
+                <input
+                  type="range"
+                  aria-label="论文数量上限"
+                  min="1"
+                  max="50"
+                  value={limit}
+                  onChange={(e) => setLimit(+e.target.value)}
+                />
+                <div>
+                  {[5, 10, 20, 30, 50].map((v) => (
+                    <button
+                      type="button"
+                      key={v}
+                      aria-pressed={limit === v}
+                      onClick={() => {
+                        setLimit(v);
+                        setPanel(null);
+                      }}
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
+                <p>论文越多，分析时间和模型用量通常越高。</p>
+              </aside>
+            )}
+          </form>
+          {placeholder.test(query) && (
+            <p className="template-note" role="status">
+              请替换【】内的内容后再开始研究。
+            </p>
+          )}
+          {error && (
+            <div className="home-error" role="alert">
+              {error}
+              <button className="icon" type="button" aria-label="关闭提示" onClick={() => setError("")}>
+                <X />
+              </button>
+            </div>
+          )}
+          <div className="ideas-head">
+            <div className="idea-modes" data-templates={templateMode} role="group" aria-label="研究起点">
+              <button aria-pressed={!templateMode} onClick={() => setTemplateMode(false)}>
+                推荐问题
+              </button>
+              <button aria-pressed={templateMode} onClick={() => setTemplateMode(true)}>
+                研究模板
+              </button>
+            </div>
+            {!templateMode && (
+              <button onClick={() => setGroup(1 - group)}>
+                <RefreshCw />
+                换一组
+              </button>
+            )}
+          </div>
+          <div className="ideas" key={templateMode ? "templates" : group}>
+            {(templateMode ? templates : prompts.slice(3 * group, 3 * group + 3)).map(
+              ({ icon: Icon, field, question }) => (
+                <button
+                  key={field}
+                  disabled={busy}
+                  className="idea"
+                  aria-pressed={query === question}
+                  onClick={() => fill(question)}
+                >
+                  <span>
+                    <Icon />
+                    {field}
+                  </span>
+                  <strong>{question}</strong>
+                  <ArrowUpLeft />
+                </button>
+              ),
             )}
           </div>
         </section>
-
-        {/* "工作原理" · 四步每步独立色 */}
-        <section id="how" className="mt-24 w-full text-center scroll-mt-24">
-          <div className="eyebrow text-brand/80">how it works</div>
-          <h3 className="mt-2 text-20 font-medium">
-            从一个<span className="text-brand">问题</span>到一篇<span className="text-accent-support">综述</span>
-            <span className="text-text-muted"> · </span>
-            四步流水线
-          </h3>
-          <ol className="mt-8 grid gap-4 md:grid-cols-4">
-            {[
-              {
-                no: "01",
-                title: "检索",
-                desc: "OpenAlex + arXiv 合并去重",
-                color: "#B4AEFF",
-                en: "RETRIEVE",
-              },
-              {
-                no: "02",
-                title: "抽取",
-                desc: "DeepSeek 结构化每条核心主张",
-                color: "#7DD3FC",
-                en: "EXTRACT",
-              },
-              {
-                no: "03",
-                title: "判定",
-                desc: "两两对比: 支持 / 矛盾 / 无关",
-                color: "#FFB547",
-                en: "CLASSIFY",
-              },
-              {
-                no: "04",
-                title: "综述",
-                desc: "反向生成带引用的学术段落",
-                color: "#4ADE80",
-                en: "REVIEW",
-              },
-            ].map((step) => (
-              <li
-                key={step.no}
-                className="group relative overflow-hidden rounded-lg border border-border bg-bg-surface/60 p-4 text-left transition-all hover:border-border-strong hover:bg-bg-surface"
-              >
-                {/* 顶部 2px 色条 */}
-                <span
-                  aria-hidden
-                  className="absolute left-0 top-0 h-[2px] w-full"
-                  style={{ background: step.color }}
-                />
-                <div className="flex items-baseline justify-between">
-                  <span className="num text-24 font-medium" style={{ color: step.color }}>
-                    {step.no}
-                  </span>
-                  <span
-                    className="text-10 uppercase tracking-label"
-                    style={{ color: step.color, opacity: 0.7 }}
-                  >
-                    {step.en}
-                  </span>
-                </div>
-                <div className="mt-3 text-15 text-text-primary">{step.title}</div>
-                <div className="mt-1 text-12 text-text-secondary">{step.desc}</div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* "关于" · 修复死链 */}
-        <section id="about" className="mt-24 w-full scroll-mt-24">
-          <div className="text-center">
-            <div className="eyebrow text-brand/80">about</div>
-            <h3 className="mt-2 text-20 font-medium">
-              关于 <span className="text-brand">PaperTrace</span>
-            </h3>
-          </div>
-
-          {/* 项目简介 (衬线) */}
-          <p className="mx-auto mt-6 max-w-2xl text-center font-serif text-15 leading-[28px] text-text-secondary">
-            PaperTrace 把&quot;读完十几篇英文论文才能写出一段综述&quot;这件事自动化:
-            <br />
-            它先用 <span className="text-text-primary">LLM 把每篇论文压成结构化主张</span>,
-            再两两判定关系,
-            <br />
-            最后把整张<span className="text-accent-conflict">争论网络</span>展示给你 ——
-            <span className="text-brand"> 5 分钟内</span>看清一个领域的共识与分歧。
-          </p>
-
-          {/* 三栏特性 */}
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            <FeatureCard
-              icon="◆"
-              iconColor="#B4AEFF"
-              title="结构化抽取"
-              desc="主张拆成 subject / intervention / conclusion / direction 四元组, Pydantic 严格校验, 失败自动重试"
-            />
-            <FeatureCard
-              icon="◇"
-              iconColor="#FFB547"
-              title="N×N 关系矩阵"
-              desc="两级缓存 + 批量 LLM + 词汇过滤 + 异步并发, 60 claims 仅 ~120 次调用"
-            />
-            <FeatureCard
-              icon="✦"
-              iconColor="#4ADE80"
-              title="可追溯综述"
-              desc="生成 200-400 字段落, 每处引用带 [N] 标号, 可一键导出 Markdown / BibTeX"
-            />
-          </div>
-
-          {/* 技术栈徽章 */}
-          <div className="mt-10 rounded-lg border border-border bg-bg-surface/60 px-6 py-5">
-            <div className="eyebrow text-text-muted">tech stack</div>
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 text-12">
-              <TechItem color="#4ADE80" name="FastAPI" tag="Backend" />
-              <TechItem color="#B4AEFF" name="Next.js 14" tag="Frontend" />
-              <TechItem color="#7DD3FC" name="DeepSeek" tag="LLM" />
-              <TechItem color="#FFB547" name="OpenAlex" tag="Data" />
-              <TechItem color="#FFB547" name="arXiv" tag="Data" />
-              <TechItem color="#A5A9C4" name="SQLAlchemy 2.0" tag="ORM" />
-              <TechItem color="#A5A9C4" name="ECharts" tag="Viz" />
-              <TechItem color="#A5A9C4" name="Tailwind" tag="Style" />
-            </div>
-          </div>
-
-          {/* 三个数字, 强调"已工程化" */}
-          <div className="mt-10 grid grid-cols-3 gap-4 text-center">
-            <BigStat label="数据源" value="2" suffix="个" colored="#FFB547" />
-            <BigStat label="LLM 调用优化层" value="5" suffix="层" colored="#B4AEFF" />
-            <BigStat label="缓存层级" value="L1+L2" colored="#4ADE80" />
-          </div>
-        </section>
+        <div className="footnote">AI 生成的研究内容仅供参考，请核对引用来源。</div>
       </main>
-
-      {/* ===== 底部 ===== */}
-      <footer className="relative z-10 border-t border-border">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-6 py-4 text-11 text-text-muted">
-          <span>
-            数据源: <span className="text-text-secondary">OpenAlex</span>
-            <span className="mx-1.5">+</span>
-            <span className="text-text-secondary">arXiv</span>
-            <span className="mx-1.5">·</span>
-            推理: <span className="text-brand">DeepSeek</span>
-          </span>
-          <span className="num">PaperTrace · v0.1</span>
-        </div>
-      </footer>
-    </div>
-    </>
-  );
-}
-
-/* ============== 小组件 ============== */
-
-function LogoMark() {
-  // 极简 Logo: 两个错位的小方块 + 微小 brand 圆点
-  return (
-    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
-      <rect x="1" y="3" width="10" height="10" rx="2.5" fill="#4ADE80" opacity="0.92" />
-      <rect x="9" y="9" width="10" height="10" rx="2.5" fill="#FFB547" opacity="0.92" />
-      <circle cx="11" cy="11" r="1.5" fill="#B4AEFF" />
-    </svg>
-  );
-}
-
-function CornerBracket({ pos }: { pos: "tl" | "tr" | "bl" | "br" }) {
-  const cls = {
-    tl: "left-0 top-0 border-l border-t",
-    tr: "right-0 top-0 border-r border-t",
-    bl: "left-0 bottom-0 border-l border-b",
-    br: "right-0 bottom-0 border-r border-b",
-  }[pos];
-  return (
-    <span
-      aria-hidden
-      className={`pointer-events-none absolute h-3 w-3 ${cls}`}
-      style={{ borderColor: "rgba(180,174,255,0.4)" }}
-    />
-  );
-}
-
-function FeatureCard({
-  icon,
-  iconColor,
-  title,
-  desc,
-}: {
-  icon: string;
-  iconColor: string;
-  title: string;
-  desc: string;
-}) {
-  return (
-    <article className="rounded-lg border border-border bg-bg-surface/60 p-5 transition-colors hover:border-border-strong">
-      <div className="flex items-center gap-2">
-        <span
-          className="flex h-[26px] w-[26px] items-center justify-center rounded-sm text-14"
-          style={{
-            background: `${iconColor}1A`,
-            color: iconColor,
-          }}
-          aria-hidden
-        >
-          {icon}
-        </span>
-        <h4 className="text-14 font-medium text-text-primary">{title}</h4>
-      </div>
-      <p className="mt-3 text-12 leading-[20px] text-text-secondary">{desc}</p>
-    </article>
-  );
-}
-
-function TechItem({
-  color,
-  name,
-  tag,
-}: {
-  color: string;
-  name: string;
-  tag: string;
-}) {
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span
-        aria-hidden
-        className="h-[6px] w-[6px] rounded-full"
-        style={{ background: color }}
-      />
-      <span className="text-text-primary">{name}</span>
-      <span className="text-10 uppercase tracking-label text-text-muted">{tag}</span>
-    </span>
-  );
-}
-
-function BigStat({
-  label,
-  value,
-  suffix,
-  colored,
-}: {
-  label: string;
-  value: string;
-  suffix?: string;
-  colored: string;
-}) {
-  return (
-    <div className="rounded-lg border border-border bg-bg-surface/40 px-4 py-5">
-      <div className="eyebrow text-text-muted">{label}</div>
-      <div className="mt-2 flex items-baseline justify-center gap-1">
-        <span className="num text-28 font-medium" style={{ color: colored }}>
-          {value}
-        </span>
-        {suffix && <span className="text-12 text-text-muted">{suffix}</span>}
-      </div>
-    </div>
+    </Workspace>
   );
 }
