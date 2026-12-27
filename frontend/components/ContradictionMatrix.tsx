@@ -5,7 +5,7 @@
  * N × N 热力图，每个格子代表两条主张之间的关系判定。
  *
  * 7 档配色（按 confidence 分段）：
- *   强矛盾 → 中矛盾 → 弱矛盾 → 无关(深灰) → 弱支持 → 中支持 → 强支持
+ *   矛盾与支持分别按模型判定分数分档，不表示关系强度。
  *
  * 特点：
  *   - 所有格子全部渲染，包括"无关"和对角线
@@ -18,13 +18,14 @@
  *   support  →  +confidence（0 ~ +1）
  *   contradict → -confidence（-1 ~ 0）
  *   unrelated  →  0（灰色）
- *   对角线    →  2（特殊值，单独映射为暗紫色）
+ *   对角线    →  2（特殊值，单独映射为灰蓝色）
  */
 
 "use client";
 
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import type { EChartsOption } from "echarts";
+import { palette } from "@/lib/palette";
 import ReactECharts from "echarts-for-react";
 import type { Claim, Paper, Relation } from "@/lib/api";
 import { ExternalLink } from "lucide-react";
@@ -50,14 +51,15 @@ interface DrawerData {
 
 // ============== 7 档配色 ==============
 const COLOR = {
-  contradict_strong: "#EF4444", // 强矛盾 - 亮红
-  contradict_mid:    "#F87171", // 中矛盾
-  contradict_weak:   "#FCA5A5", // 弱矛盾
-  unrelated:         "#1E293B", // 无关 - 深灰，融入背景
-  support_weak:      "#6EE7B7", // 弱支持 - 浅绿
-  support_mid:       "#34D399", // 中支持
-  support_strong:    "#10B981", // 强支持 - 亮绿
-  diagonal:          "#312E81", // 对角线 - 暗紫
+  contradict_strong: palette.conflict, // 潜在矛盾，判定分数 >= 0.7
+  contradict_mid:    "#d39270",
+  contradict_weak:   "#f3d6c4",
+  unknown:           palette.muted, // 缺失或零分结果，不应视为无关
+  unrelated:         "#e9ebf2", // 无关
+  support_weak:      "#c9ccef", // 弱支持
+  support_mid:       "#9094cf", // 中支持
+  support_strong:    palette.accent, // 强支持
+  diagonal:          palette.neutral, // 对角线
 } as const;
 
 // ============== 工具函数 ==============
@@ -142,12 +144,16 @@ export default function ContradictionMatrix({
         }
         const cell = matrix[i]?.[j];
         if (!cell) {
-          points.push([j, i, 0]);
+          points.push([j, i, 3]);
+          continue;
+        }
+        if (cell.confidence <= 0 || !Number.isFinite(cell.confidence)) {
+          points.push([j, i, 3]);
           continue;
         }
         let val = 0;
-        if (cell.relation === "contradict") val = -cell.confidence;
-        else if (cell.relation === "support") val = cell.confidence;
+        if (cell.relation === "contradict") val = -Math.max(0.06, cell.confidence);
+        else if (cell.relation === "support") val = Math.max(0.06, cell.confidence);
         points.push([j, i, val]);
       }
     }
@@ -158,14 +164,15 @@ export default function ContradictionMatrix({
   const option: EChartsOption = useMemo(
     () => ({
       backgroundColor: "transparent",
+      textStyle: { fontFamily: getComputedStyle(document.body).fontFamily },
 
       // tooltip：hover 浮层
       tooltip: {
         position: "top",
-        backgroundColor: "rgba(15, 23, 42, 0.95)",
-        borderColor: "rgba(139, 92, 246, 0.4)",
+        backgroundColor: palette.surface,
+        borderColor: palette.border,
         borderWidth: 1,
-        textStyle: { color: "#e2e8f0", fontSize: 12 },
+        textStyle: { color: palette.ink, fontSize: 12 },
         extraCssText: "max-width: 400px; white-space: normal;",
         formatter: (params: unknown) => {
           // 防御：tooltip 可能触发在坐标轴、空白区域等非数据点位置，
@@ -180,17 +187,18 @@ export default function ContradictionMatrix({
           const claimA = claims[y];
           const claimB = claims[x];
           const cell = matrix[y]?.[x];
-          if (!claimA || !claimB || !cell) return "";
+          if (!claimA || !claimB) return "";
+          if (!cell || val === 3) return "尚无可靠判定 · 缺失或零分结果不代表无关";
 
           // 关系名称和颜色
           const relLabel =
-            cell.relation === "contradict" ? "矛盾"
+            cell.relation === "contradict" ? "潜在矛盾"
             : cell.relation === "support" ? "支持"
             : "无关";
           const relColor =
-            cell.relation === "contradict" ? "#FCA5A5"
-            : cell.relation === "support" ? "#6EE7B7"
-            : "#94a3b8";
+            cell.relation === "contradict" ? palette.conflict
+            : cell.relation === "support" ? palette.accent
+            : palette.muted;
 
           // 论文标题
           const titleA = paperTitleById[claimA.paper_id] || `论文 P${claimA.paper_id}`;
@@ -198,25 +206,25 @@ export default function ContradictionMatrix({
 
           return `
             <div style="font-weight:600;color:${relColor};margin-bottom:6px;font-size:13px;">
-              ${relLabel} · 置信度 ${(cell.confidence * 100).toFixed(0)}%
+              ${relLabel} · 模型判定分数 ${cell.confidence.toFixed(2)}（未经校准）
             </div>
             <div style="margin-bottom:8px;">
-              <div style="font-size:10px;color:#64748b;margin-bottom:2px;">
+              <div style="font-size:12px;color:var(--quiet);margin-bottom:2px;">
                 #${y + 1} · ${esc(titleA.slice(0, 40))}${titleA.length > 40 ? "…" : ""}
               </div>
-              <div style="font-size:11px;color:#cbd5e1;">
+              <div style="font-size:11px;color:var(--muted);">
                 ${esc(claimA.conclusion.slice(0, 80))}${claimA.conclusion.length > 80 ? "…" : ""}
               </div>
             </div>
             <div style="margin-bottom:8px;">
-              <div style="font-size:10px;color:#64748b;margin-bottom:2px;">
+              <div style="font-size:12px;color:var(--quiet);margin-bottom:2px;">
                 #${x + 1} · ${esc(titleB.slice(0, 40))}${titleB.length > 40 ? "…" : ""}
               </div>
-              <div style="font-size:11px;color:#cbd5e1;">
+              <div style="font-size:11px;color:var(--muted);">
                 ${esc(claimB.conclusion.slice(0, 80))}${claimB.conclusion.length > 80 ? "…" : ""}
               </div>
             </div>
-            <div style="border-top:1px solid rgba(148,163,184,0.2);padding-top:6px;font-size:11px;color:#94a3b8;">
+            <div style="border-top:1px solid rgba(148,163,184,0.2);padding-top:6px;font-size:11px;color:var(--quiet);">
               💡 ${esc(cell.reason.slice(0, 120))}${cell.reason.length > 120 ? "…" : ""}
             </div>
           `;
@@ -237,14 +245,14 @@ export default function ContradictionMatrix({
         data: xLabels,
         splitArea: { show: false },
         axisLabel: {
-          color: "#64748b",
+          color: palette.muted,
           fontSize: 10,
           rotate: 45,
           overflow: "truncate",
           width: 60,
         },
         axisTick: { show: false },
-        axisLine: { lineStyle: { color: "#334155" } },
+        axisLine: { lineStyle: { color: palette.secondary } },
       },
 
       // Y 轴（左侧）：#编号·P论文号
@@ -254,11 +262,11 @@ export default function ContradictionMatrix({
         inverse: true,
         splitArea: { show: false },
         axisLabel: {
-          color: "#94a3b8",
+          color: palette.muted,
           fontSize: 11,
         },
         axisTick: { show: false },
-        axisLine: { lineStyle: { color: "#334155" } },
+        axisLine: { lineStyle: { color: palette.secondary } },
       },
 
       // 7 档颜色映射（按数值分段）
@@ -266,6 +274,7 @@ export default function ContradictionMatrix({
         show: false,
         type: "piecewise",
         pieces: [
+          { value: 3, color: COLOR.unknown },
           // 对角线（特殊值 2）
           { gte: 1.5, lte: 2.5, color: COLOR.diagonal },
           // 支持（3 档，按 confidence 分）
@@ -293,10 +302,10 @@ export default function ContradictionMatrix({
           },
           emphasis: {
             itemStyle: {
-              borderColor: "#a78bfa",
+              borderColor: palette.pressed,
               borderWidth: 2,
               shadowBlur: 10,
-              shadowColor: "rgba(139, 92, 246, 0.5)",
+              shadowColor: "rgba(56,60,110,0.22)",
             },
           },
           progressive: 1000,
@@ -358,7 +367,7 @@ export default function ContradictionMatrix({
   // ============== 渲染 ==============
   if (isEmpty) {
     return (
-      <div className="rounded-xl border border-dashed border-white/20 bg-white/5 p-8 text-center text-slate-400">
+      <div className="rounded-xl border border-dashed border-border-strong bg-bg-inset p-8 text-center text-text-muted">
         没有可展示的主张。
       </div>
     );
@@ -367,7 +376,7 @@ export default function ContradictionMatrix({
   return (
     <div>
       {/* 图表 */}
-      <div className="aspect-square w-full overflow-hidden rounded-xl border border-white/10 bg-slate-950/40 p-2 backdrop-blur-md">
+      <div className="aspect-square w-full overflow-hidden rounded-xl border border-border bg-white p-2 backdrop-blur-md">
         <ReactECharts
           ref={chartRef}
           option={option}
@@ -378,19 +387,20 @@ export default function ContradictionMatrix({
       </div>
 
       {/* 提示文字 */}
-      <p className="mt-1 text-xs text-slate-500">
-        提示：hover 查看摘要 · 点击格子查看完整详情 · 滚轮缩放
+      <p className="mt-2 text-13 text-text-secondary">
+        悬停或点击查看详情 · 滚轮缩放。色阶表示未经校准的模型判定分数，不代表矛盾强度或证据质量。
       </p>
 
       {/* 底部静态图例：7 档色块 */}
       <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
-        <LegendItem color={COLOR.contradict_strong} label="强矛盾" />
-        <LegendItem color={COLOR.contradict_mid}    label="中矛盾" />
-        <LegendItem color={COLOR.contradict_weak}   label="弱矛盾" />
+        <LegendItem color={COLOR.contradict_strong} label="矛盾 · 分数 ≥ 0.70" />
+        <LegendItem color={COLOR.contradict_mid}    label="矛盾 · 0.40–0.70（不含）" />
+        <LegendItem color={COLOR.contradict_weak}   label="矛盾 · 分数 < 0.40" />
         <LegendItem color={COLOR.unrelated}          label="无关" border />
-        <LegendItem color={COLOR.support_weak}       label="弱支持" />
-        <LegendItem color={COLOR.support_mid}        label="中支持" />
-        <LegendItem color={COLOR.support_strong}     label="强支持" />
+        <LegendItem color={COLOR.unknown} label="尚无可靠判定" />
+        <LegendItem color={COLOR.support_weak}       label="支持 · 分数 < 0.40" />
+        <LegendItem color={COLOR.support_mid}        label="支持 · 0.40–0.70（不含）" />
+        <LegendItem color={COLOR.support_strong}     label="支持 · 分数 ≥ 0.70" />
       </div>
 
       {/* ===== 右侧滑出 Drawer ===== */}
@@ -417,9 +427,9 @@ function LegendItem({
   border?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-1.5 text-xs text-slate-400">
+    <div className="flex items-center gap-1.5 text-xs text-text-muted">
       <span
-        className={`inline-block h-3 w-3 rounded-sm ${border ? "border border-white/20" : ""}`}
+        className={`inline-block h-3 w-3 rounded-sm ${border ? "border border-border-strong" : ""}`}
         style={{ backgroundColor: color }}
       />
       {label}
@@ -444,13 +454,14 @@ function DetailDrawer({
   // 关系徽章的配色
   const badgeStyle =
     cell.relation === "contradict"
-      ? "border-red-400/40 bg-red-500/10 text-red-200"
+      ? "border-accent-conflict/40 bg-accent-conflict/10 text-accent-conflict"
       : cell.relation === "support"
-      ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200"
-      : "border-slate-400/40 bg-slate-500/10 text-slate-200";
+      ? "border-brand/40 bg-brand/10 text-brand"
+      : "border-slate-400/40 bg-slate-500/10 text-text-secondary";
 
   const relLabel =
-    cell.relation === "contradict" ? "矛盾"
+    cell.confidence <= 0 ? "尚无可靠判定"
+    : cell.relation === "contradict" ? "潜在矛盾"
     : cell.relation === "support" ? "支持"
     : "无关";
 
@@ -463,16 +474,16 @@ function DetailDrawer({
       />
 
       {/* 右侧面板：400px 宽，从右侧滑入 */}
-      <div className="fixed right-0 top-0 z-50 flex h-full w-full max-w-[400px] flex-col border-l border-white/10 bg-slate-900 shadow-2xl animate-in slide-in-from-right duration-200">
+      <div className="fixed right-0 top-0 z-50 flex h-full w-full max-w-[400px] flex-col border-l border-border bg-white shadow-2xl animate-in slide-in-from-right duration-200">
         {/* 头部：关系徽章 + 关闭按钮 */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <span className={`rounded-full border px-3 py-1 text-sm font-medium ${badgeStyle}`}>
-            {relLabel} · {(cell.confidence * 100).toFixed(0)}%
+            {relLabel} · 判定分数 {cell.confidence.toFixed(2)}（未经校准）
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-white/10 hover:text-brand"
             aria-label="关闭"
           >
             ✕
@@ -491,9 +502,9 @@ function DetailDrawer({
 
           {/* VS 分隔线 */}
           <div className="flex items-center gap-3">
-            <div className="flex-1 border-t border-white/10" />
-            <span className="text-xs font-medium text-slate-500">VS</span>
-            <div className="flex-1 border-t border-white/10" />
+            <div className="flex-1 border-t border-border" />
+            <span className="text-xs font-medium text-text-muted">VS</span>
+            <div className="flex-1 border-t border-border" />
           </div>
 
           {/* 主张 B 卡片 */}
@@ -505,11 +516,11 @@ function DetailDrawer({
           />
 
           {/* AI 判定理由 */}
-          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
+          <div className="rounded-xl border border-border bg-bg-inset p-4">
+            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand">
               AI 判定理由
             </div>
-            <p className="text-sm leading-relaxed text-slate-300">
+            <p className="text-sm leading-relaxed text-text-secondary">
               {cell.reason}
             </p>
           </div>
@@ -536,16 +547,16 @@ function ClaimCard({
   // 主张方向的配色
   const dirColor =
     claim.direction === "positive"
-      ? "border-emerald-400/40 text-emerald-300"
+      ? "border-brand/40 text-brand"
       : claim.direction === "negative"
-      ? "border-red-400/40 text-red-300"
-      : "border-slate-400/40 text-slate-300";
+      ? "border-red-400/40 text-accent-conflict"
+      : "border-slate-400/40 text-text-secondary";
 
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+    <div className="rounded-xl border border-border bg-bg-inset p-4">
       {/* 标题行：标签 + 方向徽章 */}
       <div className="mb-3 flex items-center gap-2">
-        <span className="text-xs font-semibold text-slate-400">{label}</span>
+        <span className="text-xs font-semibold text-text-muted">{label}</span>
         <span className={`rounded border px-2 py-0.5 text-xs ${dirColor}`}>
           {claim.direction}
         </span>
@@ -555,7 +566,7 @@ function ClaimCard({
       {paper && (
         <div className="mb-3 space-y-1">
           <div className="flex items-start gap-1.5">
-            <span className="text-xs leading-relaxed text-slate-300">
+            <span className="text-xs leading-relaxed text-text-secondary">
               📄 {paperTitle || paper.title}
             </span>
             {url && (
@@ -564,13 +575,13 @@ function ClaimCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 title="查看原文"
-                className="shrink-0 text-slate-400 transition-colors hover:text-purple-400"
+                className="shrink-0 text-text-muted transition-colors hover:text-brand"
               >
                 <ExternalLink size={12} />
               </a>
             )}
           </div>
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-text-muted">
             {paper.year || "—"} · {paper.authors?.slice(0, 3).join(", ")}
             {(paper.authors?.length || 0) > 3 ? " et al." : ""}
             {paper.citation_count > 0 && ` · 引用 ${paper.citation_count}`}
@@ -579,9 +590,9 @@ function ClaimCard({
       )}
 
       {/* 主张内容 */}
-      <div className="text-sm font-medium text-slate-200">{claim.subject}</div>
-      <div className="mt-0.5 text-xs text-slate-400">{claim.intervention}</div>
-      <div className="mt-2 text-sm leading-relaxed text-slate-200">{claim.conclusion}</div>
+      <div className="text-sm font-medium text-text-secondary">{claim.subject}</div>
+      <div className="mt-0.5 text-xs text-text-muted">{claim.intervention}</div>
+      <div className="mt-2 text-sm leading-relaxed text-text-secondary">{claim.conclusion}</div>
     </div>
   );
 }

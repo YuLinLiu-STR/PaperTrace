@@ -1,49 +1,17 @@
-/**
- * 根布局
- * --------
- * · 通过 next/font/google 加载 Noto Sans SC + Noto Serif SC
- *   (next/font 是 Next.js 内置能力, 不是新依赖)
- * · 字体以 CSS 变量形式注入 <body>, Tailwind 的 font-sans / font-serif
- *   会按 tailwind.config.ts 的配置引用这两个变量
- */
 import type { Metadata } from "next";
-// import { Noto_Sans_SC, Noto_Serif_SC } from "next/font/google";
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/noto-sans-sc/index.css";
 import "./globals.css";
 
-// const notoSans = Noto_Sans_SC({
-//   subsets: ["latin"],
-//   weight: ["400", "500"],
-//   variable: "--font-noto-sans-sc",
-//   display: "swap",
-// });
-
-// const notoSerif = Noto_Serif_SC({
-//   subsets: ["latin"],
-//   weight: ["400", "500"],
-//   variable: "--font-noto-serif-sc",
-//   display: "swap",
-// });
-
 export const metadata: Metadata = {
-  title: "PaperTrace · 学术论文矛盾发现工具",
-  description: "输入研究问题, 自动发现论文之间的争论、共识与分歧归因。",
-  // 两个错位方块 = "对立的论文", 风格与首页 Logo 一致
-  icons: {
-    icon: "/icon.svg",
-    apple: "/apple-icon.svg",
-  },
+  title: "PaperTrace · 文献研究工作台",
+  description: "检索学术论文，比较研究结论，回到摘要核对引文。",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN">
-      <body className={`bg-bg-base text-text-primary antialiased`}>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

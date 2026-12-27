@@ -139,6 +139,14 @@ export interface Paper {
 }
 
 /** 一条主张 */
+export interface QuoteAudit {
+  total: number;
+  initial: number;
+  matched: number;
+  matches: Record<string, { text: string; source: "extraction" | "repair" }>;
+  repair_status: "skipped" | "completed" | "invalid_response" | "unavailable";
+}
+
 export interface Claim {
   id: number;
   paper_id: number;
@@ -182,7 +190,22 @@ export interface AnalysisResult {
     model?: string;
   } | null;
   recommendations?: Recommendations | null;
-  verification?: Record<string, unknown> | null;
+  discovery?: {
+    plan: { search_queries?: string[]; facets?: string[]; stop_when?: string };
+    rounds: {
+      query: string; intent: "initial" | "rewrite" | "supplement"; reason: string;
+      returned: number; added: number; duplicates: number; total: number;
+      facet_counts: Record<string, number>; off_topic?: number;
+      ranking?: {
+        mode: "bm25" | "fusion" | "hybrid" | "guarded" | "dynamic" | "semantic" | "medcpt" | "academic";
+        candidates: number; reranked: number; feedback_terms?: string[];
+        protected?: number; swapped?: number; feedback_stop?: string;
+        semantic_vetoes?: number; reference_checked?: boolean;
+      };
+    }[];
+    decision: { reason: string; summary: string } | null;
+  } | null;
+  verification?: (Record<string, unknown> & { quote_audit?: QuoteAudit }) | null;
 }
 
 /** POST /api/analyze 的响应 */
@@ -241,7 +264,7 @@ http.interceptors.response.use(
     const status = error.response?.status;
     const message = detail
       ? `[${status}] ${detail}`
-      : error.message || "网络请求失败";
+      : error.code === "ERR_NETWORK" ? "无法连接研究服务，请检查后端是否已启动。" : error.message || "网络请求失败";
     return Promise.reject(new Error(message));
   }
 );

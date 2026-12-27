@@ -19,6 +19,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { palette } from "@/lib/palette";
 import ReactECharts from "echarts-for-react";
 import type { Claim, Paper, Relation } from "@/lib/api";
 
@@ -58,8 +59,8 @@ function stanceOf(cs: Claim[]): Stance {
   if (!cs.length) return "mixed";
   const pos = cs.filter((c) => c.direction === "positive").length;
   const neg = cs.filter((c) => c.direction === "negative").length;
-  if (pos > 0 && neg === 0) return "support";
-  if (neg > 0 && pos === 0) return "oppose";
+  if (pos === cs.length) return "support";
+  if (neg === cs.length) return "oppose";
   return "mixed";
 }
 
@@ -90,7 +91,7 @@ export default function DebateNetwork({ claims, matrix, papers }: Props) {
     for (let i = 0; i < n; i++) {
       for (let j = i + 1; j < n; j++) {
         const cell = matrix?.[i]?.[j];
-        if (!cell || cell.relation !== "contradict") continue;
+        if (!cell || cell.relation !== "contradict" || cell.confidence < 0.5) continue;
         const a = claims[i].paper_id;
         const b = claims[j].paper_id;
         if (a === b) continue; // 同一篇论文内部矛盾不画
@@ -176,7 +177,7 @@ export default function DebateNetwork({ claims, matrix, papers }: Props) {
       metrics: {
         edgeCount,
         avgConf,
-        centerName: center?.name || "—",
+        centerName: edgeCount > 0 ? center?.name || "—" : "—",
       },
     };
   }, [claims, matrix, papers]);
@@ -191,18 +192,19 @@ export default function DebateNetwork({ claims, matrix, papers }: Props) {
 
     return {
       backgroundColor: "transparent",
+      textStyle: { fontFamily: getComputedStyle(document.body).fontFamily },
       tooltip: {
-        backgroundColor: "#14162A",
-        borderColor: "rgba(255,255,255,0.1)",
+        backgroundColor: palette.surface,
+        borderColor: palette.border,
         borderWidth: 0.5,
-        textStyle: { color: "#E8E6F5", fontSize: 12 },
+        textStyle: { color: palette.ink, fontSize: 12 },
         formatter: (p: {
           dataType?: string;
           name?: string;
           value?: number | string;
         }) => {
           if (p.dataType === "edge") return String(p.value ?? "");
-          return `${p.name}<br/><span style="color:#9FA5B8;font-size:11px;">参与 ${p.value} 组矛盾</span>`;
+          return `${String(p.name ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")}<br/><span style="color:var(--quiet);font-size:11px;">参与 ${p.value} 组矛盾</span>`;
         },
       },
       legend: { show: false }, // 右上 legend 由外部 HTML 实现
@@ -220,22 +222,16 @@ export default function DebateNetwork({ claims, matrix, papers }: Props) {
               show: true,
               position: "bottom",
               distance: 6,
-              color: "#9FA5B8",
+              color: palette.muted,
               fontSize: 10,
             },
           })),
           links: edges.map((e) => ({
             source: e.source,
             target: e.target,
-            value: `${
-              e.strength === "strong"
-                ? "强"
-                : e.strength === "medium"
-                ? "中"
-                : "弱"
-            }矛盾 · ${e.confidence.toFixed(2)}`,
+            value: `潜在矛盾 · 模型判定分数 ${e.confidence.toFixed(2)}（未经校准）`,
             lineStyle: {
-              color: "#FFB547",
+              color: palette.conflict,
               width: 1 + e.confidence * 2.5,
               opacity: 0.4 + e.confidence * 0.5,
               curveness: 0.15,
@@ -243,26 +239,26 @@ export default function DebateNetwork({ claims, matrix, papers }: Props) {
           })),
           categories: [
             {
-              name: "支持立场",
+              name: "均为正向标签",
               itemStyle: {
-                color: "#4ADE80",
-                borderColor: "rgba(74,222,128,0.3)",
+                color: palette.accent,
+                borderColor: "#d9daf1",
                 borderWidth: 3,
               },
             },
             {
-              name: "反对立场",
+              name: "均为负向标签",
               itemStyle: {
-                color: "#FFB547",
-                borderColor: "rgba(255,181,71,0.3)",
+                color: palette.negative,
+                borderColor: "#efdee8",
                 borderWidth: 3,
               },
             },
             {
-              name: "混合立场",
+              name: "混合 / 其他标签",
               itemStyle: {
-                color: "#B4AEFF",
-                borderColor: "rgba(180,174,255,0.3)",
+                color: palette.muted,
+                borderColor: palette.border,
                 borderWidth: 3,
               },
             },
@@ -280,7 +276,7 @@ export default function DebateNetwork({ claims, matrix, papers }: Props) {
             focus: "adjacency",
             scale: 1.15,
             lineStyle: { width: 4, opacity: 1 },
-            label: { fontSize: 12, color: "#E8E6F5" },
+            label: { fontSize: 12, color: palette.ink },
           },
           zoom: 1.1,
         },
@@ -288,10 +284,10 @@ export default function DebateNetwork({ claims, matrix, papers }: Props) {
     };
   }, [nodes, edges]);
 
-  if (nodes.length < 2) {
+  if (edges.length === 0) {
     return (
       <section className="rounded-lg border border-border bg-bg-surface p-6 text-13 text-text-muted">
-        参与矛盾的论文不足 2 篇, 无法构建网络图。
+        当前样本中没有达到阈值的跨论文矛盾，暂无连线可展示。可在「全部主张」中选取两条主张对照阅读。
       </section>
     );
   }
@@ -302,27 +298,30 @@ export default function DebateNetwork({ claims, matrix, papers }: Props) {
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-6 py-4">
         <div>
           <h2 className="text-17 font-medium text-text-primary">观点矛盾网络</h2>
-          <p className="mt-1 text-11" style={{ color: "#6B6985" }}>
-            显示参与矛盾的 {nodes.length} 篇论文 · 连线为观点冲突 · 粗细为置信度
+          <p className="mt-1 text-13 text-text-secondary">
+            显示 {nodes.length} 篇论文 · 连线为潜在矛盾（判定分数 ≥ 0.50）· 粗细为模型判定分数
           </p>
         </div>
 
         {/* 右上角 stance legend */}
         <div
           className="flex items-center gap-4 text-11"
-          style={{ color: "#9FA5B8" }}
+          style={{ color: palette.muted }}
         >
-          <StanceDot color="#4ADE80" label="支持立场" />
-          <StanceDot color="#FFB547" label="反对立场" />
-          <StanceDot color="#B4AEFF" label="混合立场" />
+          <StanceDot color={palette.accent} label="均为正向标签" />
+          <StanceDot color={palette.negative} label="均为负向标签" />
+          <StanceDot color={palette.muted} label="混合 / 其他标签" />
         </div>
       </header>
+      <p className="px-6 pt-4 text-13 text-text-secondary">
+        节点颜色概括该论文的抽取标签，不代表支持或反对研究问题。边的分数取两篇论文间主张对的最大值，未经校准，不表示分歧强度或证据质量。
+      </p>
 
-      {/* 图表容器: 按 spec 用 #0A0D20 + 圆角 6px */}
+      {/* 图表容器 */}
       <div className="px-6 pt-4">
         <div
           style={{
-            background: "#0A0D20",
+            background: palette.inset,
             borderRadius: "6px",
             overflow: "hidden",
           }}
@@ -342,17 +341,17 @@ export default function DebateNetwork({ claims, matrix, papers }: Props) {
         <MetricCard
           label="冲突边数"
           value={String(metrics.edgeCount)}
-          valueColor="#FFB547"
+          valueColor={palette.conflict}
         />
         <MetricCard
-          label="平均置信度"
-          value={metrics.avgConf.toFixed(2)}
-          valueColor="#E8E6F5"
+          label="平均边判定分数"
+          value={metrics.edgeCount ? metrics.avgConf.toFixed(2) : "—"}
+          valueColor={palette.ink}
         />
         <MetricCard
-          label="争论中心"
+          label="关联最多的论文"
           value={metrics.centerName}
-          valueColor="#E8E6F5"
+          valueColor={palette.ink}
           compact
         />
       </div>
@@ -389,8 +388,8 @@ function MetricCard({
     <div
       className="rounded-sm"
       style={{
-        background: "#14162A",
-        border: "0.5px solid rgba(255,255,255,0.06)",
+        background: palette.surface,
+        border: "0.5px solid var(--edge)",
         padding: "10px 14px",
       }}
     >
@@ -399,7 +398,7 @@ function MetricCard({
         style={{
           fontSize: "10px",
           letterSpacing: "0.08em",
-          color: "#6B6985",
+          color: palette.muted,
         }}
       >
         {label}

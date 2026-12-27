@@ -1,13 +1,5 @@
-/**
- * AiReview · 模块 6 · AI 综述
- * ---------------------------------
- * - 衬线正文 (Noto Serif SC) 15/28
- * - 小号大写副标题
- * - 段末统计条: 耗时 · token · 模型 · 缓存状态
- * - 支持"点击生成"与"加载中"两种态
- * - 段落中的 [N] 引用保留原样, 仅做视觉弱化
- */
 "use client";
+import { useSource, usePreview } from "./Evidence";
 
 import { useEffect, useState } from "react";
 import type { ReviewResponse } from "@/lib/api";
@@ -25,13 +17,7 @@ interface Props {
   embedded?: boolean;
 }
 
-export default function AiReview({
-  taskId,
-  value,
-  onLoaded,
-  autoGenerate = false,
-  embedded = false,
-}: Props) {
+export default function AiReview({ taskId, value, onLoaded, autoGenerate = false, embedded = false }: Props) {
   // 内部 state 仅作为 uncontrolled 模式 fallback;
   // 一旦父级传了 value, data 永远以 value 为准
   const [internal, setInternal] = useState<ReviewResponse | null>(null);
@@ -76,11 +62,7 @@ export default function AiReview({
       {error && (
         <div className="rounded border border-accent-conflict/40 bg-accent-conflict/10 p-4 text-13 text-accent-conflict">
           {error}
-          <button
-            type="button"
-            onClick={generate}
-            className="ml-3 underline"
-          >
+          <button type="button" onClick={generate} className="ml-3 underline">
             重试
           </button>
         </div>
@@ -88,10 +70,13 @@ export default function AiReview({
 
       {data && (
         <>
+          <p className="mb-4 text-13 leading-relaxed text-text-secondary">
+            摘要级综述草稿 · 引文是否支持各项结论尚未核验，请查阅来源后使用。
+          </p>
           <ReviewProse text={data.review} />
 
           {/* 段末统计条 */}
-          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-4 text-11 text-text-muted">
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-4 text-12 text-text-muted">
             <Stat label="生成耗时" value={formatMs(data.elapsed_ms)} />
             <Stat label="输入" value={`${data.input_tokens} tok`} />
             <Stat label="输出" value={`${data.output_tokens} tok`} />
@@ -108,11 +93,7 @@ export default function AiReview({
       <div>
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-14 font-medium text-text-primary">综述段落</h3>
-          {data && (
-            <span className="text-11 text-text-muted">
-              {data.cached ? "缓存结果" : "本次生成"}
-            </span>
-          )}
+          {data && <span className="text-12 text-text-muted">{data.cached ? "缓存结果" : "本次生成"}</span>}
         </div>
         {inner}
       </div>
@@ -124,11 +105,7 @@ export default function AiReview({
     <section className="rounded-lg border border-border bg-bg-surface">
       <header className="flex items-center justify-between border-b border-border px-6 py-4">
         <h2 className="text-17 font-medium text-text-primary">AI 综述段落</h2>
-        {data && (
-          <span className="text-11 text-text-muted">
-            {data.cached ? "缓存结果" : "本次生成"}
-          </span>
-        )}
+        {data && <span className="text-12 text-text-muted">{data.cached ? "缓存结果" : "本次生成"}</span>}
       </header>
       <div className="px-6 py-6">{inner}</div>
     </section>
@@ -153,34 +130,54 @@ function EmptyState({ onGenerate }: { onGenerate: () => void }) {
 }
 
 /**
- * 段落正文: 把 [N] 引用标记包成视觉弱化的小号上标色块
+ * 段落正文: 把 [N] 引用标记包成可打开对应来源的按钮
  */
-function ReviewProse({ text }: { text: string }) {
-  const parts = text.split(/(\[\d+\])/g);
+export function ReviewProse({ text }: { text: string }) {
+  const open = useSource();
+  const { highlight } = usePreview();
+  // Preserve the review verbatim, adding paragraph boundaries only at sentence ends.
+  const paragraphs = text.split(/\n+/).flatMap((block) => {
+    const chunks: string[] = [];
+    for (const sentence of block.split(/(?<=[。！？])(?=[^\s])/u)) {
+      if (!chunks.length || chunks[chunks.length - 1].length >= 105) chunks.push(sentence);
+      else chunks[chunks.length - 1] += sentence;
+    }
+    return chunks;
+  });
   return (
-    <p className="prose-serif">
-      {parts.map((part, idx) => {
-        const m = /^\[(\d+)\]$/.exec(part);
-        if (m) {
-          return (
-            <sup
-              key={idx}
-              className="mx-[2px] inline-block rounded-sm bg-brand/10 px-[4px] py-[1px] align-super text-[10px] font-medium text-brand"
-            >
-              {m[1]}
-            </sup>
-          );
-        }
-        return <span key={idx}>{part}</span>;
-      })}
-    </p>
+    <div className="review-prose">
+      {paragraphs.map((para, i) => (
+        <p key={i}>
+          {para.split(/(\[\d+\])/g).map((part, j) => {
+            const m = /^\[(\d+)\]$/.exec(part);
+            return m && Number(m[1]) > 0 ? (
+              <button
+                type="button"
+                key={j}
+                className="citation"
+                onMouseEnter={() => highlight(Number(m[1]))}
+                onMouseLeave={() => highlight(0)}
+                onFocus={() => highlight(Number(m[1]))}
+                onBlur={() => highlight(0)}
+                aria-label={"查看引用来源 " + m[1]}
+                onClick={() => open(Number(m[1]))}
+              >
+                {m[1]}
+              </button>
+            ) : (
+              part
+            );
+          })}
+        </p>
+      ))}
+    </div>
   );
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <span className="inline-flex items-baseline gap-2">
-      <span className="eyebrow !text-[10px]">{label}</span>
+      <span className="eyebrow">{label}</span>
       <span className="num text-12 text-text-primary">{value}</span>
     </span>
   );

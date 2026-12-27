@@ -45,15 +45,15 @@ export default function RecommendationPanel({
       <header className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <Lightbulb className="h-4 w-4 text-[#B4AEFF]" aria-hidden />
+            <Lightbulb className="h-4 w-4 text-brand" aria-hidden />
             <h3 className="text-15 font-medium text-text-primary">研究方向建议</h3>
           </div>
-          <p className="mt-2 text-11 text-text-muted">
+          <p className="mt-2 text-12 text-text-muted">
             基于 {conflictCount} 组矛盾观点生成
           </p>
         </div>
         {meta && (
-          <span className="num text-10 text-text-muted">
+          <span className="num text-12 text-text-muted">
             {(meta.ms / 1000).toFixed(1)}s · {meta.model}
           </span>
         )}
@@ -100,8 +100,8 @@ function TabButton({
       onClick={onClick}
       className="flex-1 rounded-sm py-1.5 text-12 transition-colors"
       style={{
-        background: active ? "rgba(180,174,255,0.12)" : "transparent",
-        color: active ? "#B4AEFF" : "#9FA5B8",
+        background: active ? "var(--tint)" : "transparent",
+        color: active ? "var(--accent)" : "var(--muted)",
       }}
     >
       {children}
@@ -112,10 +112,10 @@ function TabButton({
 function RecommendationItem({ item }: { item: Recommendation }) {
   const priorityColor =
     item.priority === "high"
-      ? "#FFB547"
+      ? "var(--warning)"
       : item.priority === "medium"
-        ? "#B4AEFF"
-        : "#6B6985";
+        ? "var(--accent)"
+        : "var(--quiet)";
   const priorityLabel =
     item.priority === "high"
       ? "高优先级"
@@ -144,7 +144,7 @@ function RecommendationItem({ item }: { item: Recommendation }) {
           {item.sources.map((source) => (
             <span
               key={source}
-              className="rounded-sm bg-[rgba(255,181,71,0.08)] px-2 py-0.5 text-10 text-[#FFB547]"
+              className="rounded-sm bg-accent-conflict/10 px-2 py-0.5 text-12 text-accent-conflict"
             >
               {source}
             </span>
